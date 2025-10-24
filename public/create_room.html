@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Room</title>
+</head>
+<body>
+    <script>
+const token = localStorage.getItem('token');
+
+if (!token) {
+    window.location.href = 'login.html';
+}
+    </script>
+    <form id="createRoom" method="POST">
+        <label for="name_room">Nombre De La Sala</label>
+        <input type="text" id="name_room" name="name_room" required>
+        <br>
+        <br>
+        <label for="quantity_users">Cantidad De Usuarios</label>
+        <input type="number" min="0" max="5" id="quantity_users" name="quantity_users" required>
+        <br>
+        
+        <button type="submit">Crear Sala</button>
+    </form>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+        const form = document.getElementById('createRoom');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const roomName = document.getElementById('name_room').value;
+            const quantityUsers = document.getElementById('quantity_users').value;
+
+            try {
+                const response = await fetch('http://localhost:3000/rooms/create_room', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ room_name: roomName, quantity_users: quantityUsers })
+                })
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                    return;
+                }
+
+                console.log("ROOM ID: ", data.roomid)
+                localStorage.setItem('roomId', data.roomid)
+
+                alert('Sala Creada Exitosamente')
+                window.location.href = 'chat.html'
+            } catch (error) {
+                console.error('Error Creando la sala: ', error);
+                alert('Error creating room: ' + (error || 'Unknown error'));
+            }
+        })
+    </script>
+</body>
+</html>

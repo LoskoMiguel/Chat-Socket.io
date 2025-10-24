@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+</head>
+<body>
+    <script>
+const token = localStorage.getItem('token');
+const roomId = localStorage.getItem('roomId')
+
+if (!token) {
+    window.location.href = 'login.html';
+}
+
+if (!roomId) {
+    window.location.href = 'dashboard.html';
+}
+    </script>
+    <h1>Bienvenido al chat</h1>
+
+    <input type="text" id="message" name="message" placeholder="Escribe Tu Mensaje">
+    <button onclick="enviar_mensaje()">Enviar</button>
+
+    <ul id="messages"></ul>
+
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+<script>
+const socket = io('http://localhost:3000');
+socket.emit('asignSocketId', token)
+socket.emit('joinSala', roomId);
+
+function enviar_mensaje() {
+    const name = localStorage.getItem('name')
+    const message = document.getElementById('message').value;
+
+    if (!message) {
+        return;
+    }
+
+    socket.emit('mensajeSala', {
+        salaid: roomId,
+        nombre: name,
+        mensaje: message
+    })
+}
+
+socket.on('mensajeSala', (data) => {
+    const li = document.createElement('li');
+    const nombre = data?.nombre || 'Usuario';
+    li.textContent = `${nombre}: ${data.mensaje}`;
+    document.getElementById('messages').appendChild(li);
+});
+</script>
+</body>
+</html>

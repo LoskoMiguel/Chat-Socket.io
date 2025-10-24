@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+</head>
+<body>
+    <script>
+const token = localStorage.getItem('token');
+
+if (!token) {
+    window.location.href = 'login.html';
+}
+    </script>
+    
+    <h1 id="nombre"></h1>
+    <button onclick="logout()">Cerrrar Sesion</button>
+    <a href="create_room.html">Crear Sala</a>
+    <a href="join_room.html">Unirse A Una Sala</a>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script>
+async function obtenerUsuario() {
+    try {
+        const response = await fetch('http://localhost:3000/dashboard/', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + token
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error('Respuesta no válida del servidor');
+        }
+
+        const data = await response.json();
+        const nombreUsuario = data.name;
+        localStorage.setItem('name', nombreUsuario)
+
+        document.getElementById('nombre').innerText = nombreUsuario;
+    } catch (error) {
+        console.error('Error al obtener usuario:', error);
+    }
+}
+
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('roomId')
+    window.location.href = 'login.html';
+}
+
+if (token) {
+    obtenerUsuario();
+}
+
+const socket = io('http://localhost:3000');
+
+socket.emit('asignSocketId', token)
+    </script>
+</body>
+</html>
